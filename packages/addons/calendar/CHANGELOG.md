@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/sergiocarracedo/sireno-deck/compare/@sirenodeck/addon-calendar-0.1.2...@sirenodeck/addon-calendar-0.2.0) (2026-11-29)
+
+
+### Bug Fixes
+
+* secure calendar storage and remote QR login ([#93](https://github.com/sergiocarracedo/sireno-deck/issues/93)) ([15d6463](https://github.com/sergiocarracedo/sireno-deck/commit/15d64638ca154a03fc3c77502752ba6f6aa65dd1))
+
 ## [0.1.2](https://github.com/sergiocarracedo/sireno-deck/compare/@sirenodeck/addon-calendar-0.1.1...@sirenodeck/addon-calendar-0.1.2) (2026-11-28)
 
 

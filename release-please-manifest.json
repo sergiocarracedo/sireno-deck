@@ -1,6 +1,6 @@
 {
-  "packages/cli": "0.4.4",
-  "packages/addons/calendar": "0.1.2",
+  "packages/cli": "0.5.0",
+  "packages/addons/calendar": "0.2.0",
   "packages/addons/app-shortcuts": "0.1.2",
   "packages/addons/pomodoro": "0.1.2",
   "packages/themes/neon-grids": "0.1.4",
