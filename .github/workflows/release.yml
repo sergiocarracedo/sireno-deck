@@ -104,8 +104,24 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build package
-        if: ${{ needs.detect.outputs.needs-build == 'true' }}
+        if: ${{ needs.detect.outputs.needs-build == 'true' && needs.detect.outputs.package != '@sirenodeck/addon-calendar' }}
         run: pnpm run build
+
+      - name: Build Calendar addon
+        if: ${{ needs.detect.outputs.package == '@sirenodeck/addon-calendar' }}
+        env:
+          SIRENO_GOOGLE_CLIENT_SECRET: ${{ secrets.SIRENO_GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$SIRENO_GOOGLE_CLIENT_SECRET" ]; then
+            echo "Missing SIRENO_GOOGLE_CLIENT_SECRET; refusing to publish a Calendar addon without its shared OAuth client."
+            exit 1
+          fi
+          pnpm run build
+          test -s dist/auth/google-auth.js && test -s dist/index.js
+          if grep -q '__SIRENO_GOOGLE_CLIENT_SECRET__' dist/auth/google-auth.js dist/index.js; then
+            echo "Calendar OAuth client was not injected; refusing to publish."
+            exit 1
+          fi
 
       - name: Determine version and dist-tag
         id: meta

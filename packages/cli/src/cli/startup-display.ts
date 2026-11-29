@@ -332,6 +332,7 @@ export const printDaemonUrl = async (
       // The gateway exchanges it for a session and redirects to the clean
       // URL, so it does not linger in the address bar.
       const scanUrl = new URL(url)
+      scanUrl.searchParams.set("deckOnly", "1")
       if (token) scanUrl.searchParams.set("token", token)
       write(`\n  Secure remote: ${url.toString()}\n`)
       if (state.certificatePath)

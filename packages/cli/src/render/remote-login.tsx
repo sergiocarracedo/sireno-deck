@@ -182,6 +182,43 @@ const LoginForm = ({
 )
 
 /**
+ * The page the QR hand-off lands on. It replaces itself with the clean
+ * address, so the token leaves the address bar and the history entry, and
+ * the session cookie it was given is same-origin by the time it is used.
+ */
+export const renderHandoffPage = (deckOnly: boolean): string =>
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sireno Deck</title>
+<style>
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: ${palette.bg};
+  color: ${palette.fg};
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+p { color: ${palette.muted}; font-size: 0.875rem; }
+</style>
+</head>
+<body>
+<p>Connecting to Sireno Deck…</p>
+<script>
+  window.location.replace(${JSON.stringify(deckOnly ? "/?deckOnly=1" : "/")});
+</script>
+<noscript><p>Enable JavaScript to continue, or open the address without the token and sign in.</p></noscript>
+</body>
+</html>
+`
+
+/**
  * Render the login page. `token` is only echoed back when the daemon asked
  * for it, which never happens for a failed attempt.
  */

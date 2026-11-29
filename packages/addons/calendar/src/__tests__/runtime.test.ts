@@ -1,9 +1,24 @@
 import { describe, expect, it, vi } from "vitest"
-import { createCalendarRuntime } from "../runtime.js"
+import { createCalendarRuntime as createRuntime } from "../runtime.js"
 import { globalService, manifest } from "../index.js"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+
+const values = new Map<string, string>()
+const credentials = {
+  availability: async () => "available" as const,
+  get: async (key: string) =>
+    values.get(key) ?? (key === "calendar.storage-key" ? undefined : "refresh"),
+  set: async (key: string, value: string) => {
+    values.set(key, value)
+  },
+  delete: async (key: string) => {
+    values.delete(key)
+  },
+}
+const createCalendarRuntime = (options: Parameters<typeof createRuntime>[0]) =>
+  createRuntime({ credentials, ...options })
 
 describe("calendar runtime", () => {
   it("discovers calendars, persists toggles, and suppresses disabled events and alarms", async () => {
@@ -351,6 +366,7 @@ describe("calendar runtime", () => {
     try {
       await globalService.onLoad({
         publish: () => {},
+        credentials,
         requestDeckRebuild,
         getDataDirectory: async () => directory,
       })
@@ -369,6 +385,7 @@ describe("calendar runtime", () => {
     try {
       await globalService.onLoad({
         publish,
+        credentials,
         getDataDirectory: async () => directory,
       })
       expect(publish).toHaveBeenLastCalledWith(
@@ -392,6 +409,7 @@ describe("calendar runtime", () => {
     })
     const starting = globalService.onLoad({
       publish: () => {},
+      credentials,
       poll,
       getDataDirectory: () => waiting,
     })
@@ -532,12 +550,7 @@ describe("calendar runtime", () => {
             publish: () => {},
             showModal,
             getDataDirectory: async () => directory,
-            credentials: {
-              availability: async () => "available",
-              get: async () => "refresh",
-              set: async () => {},
-              delete: async () => {},
-            },
+            credentials,
           },
           {
             alarms: { enabled: true, offsetsMinutes: [0] },
@@ -937,12 +950,7 @@ describe("calendar runtime", () => {
           publish,
           requestDeckRebuild,
           getDataDirectory: async () => directory,
-          credentials: {
-            availability: async () => "available",
-            get: async () => "private-refresh",
-            set: async () => {},
-            delete: async () => {},
-          },
+          credentials,
         },
         {
           providers: [

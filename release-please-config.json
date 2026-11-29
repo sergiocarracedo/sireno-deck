@@ -12,6 +12,7 @@
       "include-component-in-tag": true,
       "include-v-in-tag": false,
       "changelog-path": "CHANGELOG.md",
+      "release-as": "0.5.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
@@ -22,6 +23,7 @@
       "include-component-in-tag": true,
       "include-v-in-tag": false,
       "changelog-path": "CHANGELOG.md",
+      "release-as": "0.2.0",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true
     },
