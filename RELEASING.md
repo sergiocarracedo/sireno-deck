@@ -92,6 +92,13 @@ configured once at <https://www.npmjs.com/>:
 The calendar package exists on npm, but its Trusted Publisher configuration
 must be verified before relying on automated publication.
 
+The Calendar release also requires the repository Actions secret
+`SIRENO_GOOGLE_CLIENT_SECRET` containing the shared Google OAuth desktop client
+secret. The release build embeds this public-client credential in the addon;
+it must not contain user refresh tokens or other private user credentials. The
+publish workflow refuses to build the Calendar package if the secret is missing
+or the client-secret placeholder is not replaced.
+
 This enables `npm publish --provenance` via OIDC — no `NPM_TOKEN` secret to
 manage or leak. The publish job runs directly in `release.yml`: npm Trusted
 Publishing does not accept a reusable workflow (`workflow_call`) as the

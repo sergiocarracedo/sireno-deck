@@ -295,6 +295,7 @@ describe("remote HTTPS gateway", () => {
         status: number
         location: string | undefined
         cookie: string | undefined
+        body: string
       }>((resolve, reject) => {
         const req = request(
           {
@@ -304,12 +305,15 @@ describe("remote HTTPS gateway", () => {
             ca,
           },
           (res) => {
-            res.resume()
+            let body = ""
+            res.setEncoding("utf8")
+            res.on("data", (chunk: string) => (body += chunk))
             res.on("end", () =>
               resolve({
                 status: res.statusCode ?? 0,
                 location: res.headers.location,
                 cookie: res.headers["set-cookie"]?.[0],
+                body,
               }),
             )
           },
@@ -319,12 +323,13 @@ describe("remote HTTPS gateway", () => {
       })
     try {
       const exchange = await get("/?token=synthetic-token&deckOnly=1")
-      expect(exchange.status).toBe(303)
-      // The token is dropped from the URL the browser ends up on.
-      expect(exchange.location).toBe("/?deckOnly=1")
+      expect(exchange.status).toBe(200)
+      expect(exchange.body).toContain('window.location.replace("/?deckOnly=1")')
+      expect(exchange.body).not.toContain("synthetic-token")
       expect(exchange.cookie).toContain("__Host-sireno-session=")
       expect(exchange.cookie).toContain("HttpOnly")
       expect(exchange.cookie).toContain("Secure")
+      expect(exchange.cookie).toContain("SameSite=Strict")
       expect(sessions.size).toBe(1)
       const wrong = await get("/?token=not-the-token")
       expect(wrong.status).toBe(401)

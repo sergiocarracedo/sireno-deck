@@ -59,7 +59,37 @@ describe("secure calendar storage", () => {
     }
   })
 
-  it("falls back to plaintext when the credential store is unavailable", async () => {
+  it("preserves legacy data until the credential store becomes available", async () => {
+    const directory = await mkdtemp(
+      join(tmpdir(), "calendar-migration-locked-"),
+    )
+    const path = join(directory, "alarms-v1.json")
+    const store = credentials()
+    let available = false
+    const legacy = JSON.stringify({ version: 1, alarms: ["legacy"] })
+    try {
+      await writeFile(path, legacy)
+      const storage = createSecureJsonStorage({
+        path,
+        credentials: {
+          ...store,
+          availability: async () => (available ? "available" : "locked"),
+        },
+      })
+      await expect(storage.load()).rejects.toThrow(/credential store/)
+      await expect(storage.save({ version: 1, alarms: [] })).rejects.toThrow(
+        /credential store/,
+      )
+      expect(await readFile(path, "utf8")).toBe(legacy)
+      available = true
+      expect(await storage.load()).toEqual(JSON.parse(legacy))
+      expect(await readFile(path, "utf8")).not.toContain("legacy")
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it("does not write plaintext when the credential store is unavailable", async () => {
     const directory = await mkdtemp(join(tmpdir(), "calendar-nocred-"))
     const path = join(directory, "alarms-v1.json")
     try {
@@ -71,11 +101,10 @@ describe("secure calendar storage", () => {
           set: async () => {},
         },
       })
-      await storage.save({ version: 1, alarms: [] })
-      expect(JSON.parse(await readFile(path, "utf8"))).toEqual({
-        version: 1,
-        alarms: [],
-      })
+      await expect(storage.save({ version: 1, alarms: [] })).rejects.toThrow(
+        /credential store/,
+      )
+      await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" })
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
@@ -104,7 +133,7 @@ describe("secure calendar storage", () => {
     }
   })
 
-  it("keeps working when the credential store cannot persist the key", async () => {
+  it("refuses to save when the credential store cannot persist the key", async () => {
     const directory = await mkdtemp(join(tmpdir(), "calendar-nokey-"))
     const path = join(directory, "alarms-v1.json")
     try {
@@ -116,11 +145,10 @@ describe("secure calendar storage", () => {
           set: async () => {},
         },
       })
-      await storage.save({ version: 1, alarms: [] })
-      expect(JSON.parse(await readFile(path, "utf8"))).toEqual({
-        version: 1,
-        alarms: [],
-      })
+      await expect(storage.save({ version: 1, alarms: [] })).rejects.toThrow(
+        /credential store/,
+      )
+      await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" })
     } finally {
       await rm(directory, { recursive: true, force: true })
     }

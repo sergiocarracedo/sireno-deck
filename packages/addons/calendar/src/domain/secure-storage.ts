@@ -104,8 +104,13 @@ export const createSecureJsonStorage = (options: {
   credentials?: StorageCredentials
 }) => {
   let keyPromise: Promise<Buffer | null> | undefined
-  const key = (): Promise<Buffer | null> =>
-    (keyPromise ??= loadKey(options.credentials))
+  const key = (): Promise<Buffer | null> => {
+    keyPromise ??= loadKey(options.credentials).then((value) => {
+      if (value === null) keyPromise = undefined
+      return value
+    })
+    return keyPromise
+  }
 
   const write = async (contents: string): Promise<void> => {
     await mkdir(dirname(options.path), { recursive: true, mode: 0o700 })
@@ -130,17 +135,17 @@ export const createSecureJsonStorage = (options: {
       }
       const containerValue = parseContainer(raw)
       const encryptionKey = await key()
-      if (containerValue === null) {
-        // A file written before encryption existed, or a store without a
-        // credential backend available.
-        const legacy = JSON.parse(raw) as unknown
-        if (encryptionKey !== null) await write(encrypt(encryptionKey, legacy))
-        return legacy
-      }
       if (encryptionKey === null)
         throw new Error(
           "Calendar storage is locked; unlock the credential store",
         )
+      if (containerValue === null) {
+        // A file written before encryption existed, or a store without a
+        // credential backend available.
+        const legacy = JSON.parse(raw) as unknown
+        await write(encrypt(encryptionKey, legacy))
+        return legacy
+      }
       try {
         return decrypt(encryptionKey, containerValue)
       } catch {
@@ -149,11 +154,11 @@ export const createSecureJsonStorage = (options: {
     },
     async save(value: unknown): Promise<void> {
       const encryptionKey = await key()
-      await write(
-        encryptionKey === null
-          ? JSON.stringify(value)
-          : encrypt(encryptionKey, value),
-      )
+      if (encryptionKey === null)
+        throw new Error(
+          "Calendar storage is locked; unlock the credential store",
+        )
+      await write(encrypt(encryptionKey, value))
     },
   }
 }

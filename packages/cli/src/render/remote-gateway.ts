@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { existsSync } from "node:fs"
 import type { Duplex } from "node:stream"
-import { renderLoginPage } from "./remote-login.js"
+import { renderHandoffPage, renderLoginPage } from "./remote-login.js"
 
 // ponytail: the login page shows the project logo. Serve it from the CLI's
 // own assets rather than proxying it, so the page renders even when the
@@ -79,7 +79,7 @@ export async function startRemoteGateway(options: {
       // keep it out of any Referer the browser sends onward.
       res.setHeader("Referrer-Policy", "no-referrer")
       // Only the addon's own surfaces may frame this one; the session cookie
-      // is SameSite=Strict, so a third-party frame would not authenticate.
+      // is SameSite=Strict, so it is not sent to a third-party frame either.
       res.setHeader(
         "Content-Security-Policy",
         `frame-ancestors 'self' ${[...allowedOrigins].join(" ")}`,
@@ -105,6 +105,9 @@ export async function startRemoteGateway(options: {
           actual.length === expected.length && timingSafeEqual(actual, expected)
         )
       }
+      // ponytail: Strict, so the session is never attached to a cross-site
+      // request. The QR exchange below hands off through an interstitial
+      // page on this origin, which keeps that guarantee intact.
       const sessionCookie = (session: string): string =>
         `__Host-sireno-session=${session}; Path=/; Secure; HttpOnly; SameSite=Strict`
       if (requestUrl.pathname === "/logo.png") {
@@ -159,18 +162,23 @@ export async function startRemoteGateway(options: {
       }
       if (!authorized(req.headers.cookie)) {
         // A scanned QR code carries the token in the URL. Exchange it for a
-        // session and redirect to the clean URL, so the token does not stay
-        // in the address bar or the browser history.
+        // session and hand off to the clean URL.
+        //
+        // The hand-off is a small page on this origin that replaces itself,
+        // not a 303. A scan is a cross-site navigation, and a Strict cookie
+        // is withheld from the request that a redirect would issue, so the
+        // client would land back on the login page. Replacing the history
+        // entry also keeps the token out of the address bar and out of the
+        // back button.
         const supplied = requestUrl.searchParams.get("token")
         if (supplied !== null && tokenMatches(supplied)) {
-          requestUrl.searchParams.delete("token")
           const session = issueSession()
           res
-            .writeHead(303, {
-              Location: `${requestUrl.pathname}${requestUrl.search}`,
+            .writeHead(200, {
+              "Content-Type": "text/html; charset=utf-8",
               "Set-Cookie": sessionCookie(session),
             })
-            .end()
+            .end(renderHandoffPage(deckOnly))
           return
         }
         res
