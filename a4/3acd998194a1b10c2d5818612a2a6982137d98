@@ -1,0 +1,23 @@
+packages/addons/calendar/src/__tests__/presentation.test.ts
+  s_a7131b906a60bc::t_0cbf4fb942e975 56-76
+packages/addons/calendar/src/presentation.ts
+  s_a7131b906a60bc::t_4343beb017ca91 54-64,66-79
+packages/addons/calendar/src/runtime.ts
+  s_a7131b906a60bc::t_4343beb017ca91 8,458,460-461
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a43acd998194a1b10c2d5818612a2a6982137d98",
+  "prompts": {},
+  "sessions": {
+    "s_a7131b906a60bc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7d06a70c-2948-46f1-90ef-5efa32faeb0e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Sergio Carracedo <sergio.carracedo@feverup.com>"
+    }
+  }
+}
