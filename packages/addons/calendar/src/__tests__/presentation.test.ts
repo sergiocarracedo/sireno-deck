@@ -53,6 +53,27 @@ describe("calendar presentation", () => {
     expect(agendaDateLabel(event("2026-11-08T09:30:00"), now)).toBe("SUN")
     expect(agendaDateLabel(event("2026-11-09T09:30:00"), now)).toBe("09/11")
   })
+  it("shows an all-day event as next only when its day has no upcoming timed event", () => {
+    const now = new Date(2026, 10, 7, 10, 0)
+    const allDay = (day: string): CalendarSnapshot["events"][number] => ({
+      ...event(`${day}T00:00:00`),
+      title: "Holiday",
+      time: {
+        kind: "all-day",
+        startDate: day,
+        endDateExclusive: day,
+        timeZone: "UTC",
+      },
+    })
+    const today = allDay("2026-11-07")
+    const meeting = event("2026-11-07T11:00:00")
+    const tomorrow = event("2026-11-08T09:00:00")
+    expect(agendaSummary([today, meeting, tomorrow], now).next).toBe(meeting)
+    expect(agendaSummary([today, tomorrow], now).next).toBe(today)
+    expect(
+      agendaSummary([event("2026-11-07T09:00:00"), today, tomorrow], now).next,
+    ).toBe(today)
+  })
   it("switches to month labels beyond two months", () => {
     const now = new Date(2026, 10, 7, 10, 0)
     expect(eventHeading(event("2026-11-11T12:00:00"), now)).toMatch(/11 12:00$/)

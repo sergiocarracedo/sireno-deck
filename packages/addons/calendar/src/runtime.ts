@@ -5,7 +5,7 @@ import {
   type ProviderSnapshot,
 } from "./domain/provider-cache.js"
 import { refreshGoogleToken } from "./auth/google-auth.js"
-import { localDay } from "./presentation.js"
+import { localDay, nextEvent } from "./presentation.js"
 import { createGoogleCalendarProvider } from "./providers/google/index.js"
 import { join } from "node:path"
 import { unlink } from "node:fs/promises"
@@ -455,10 +455,10 @@ export const createCalendarRuntime = (options: {
       ),
     nextUrl: () =>
       safeEventUrl(
-        visibleEvents().find((event) =>
+        nextEvent(visibleEvents(), new Date(now()), (event) =>
           event.time.kind === "all-day"
-            ? event.time.startDate >= localDay(new Date(now()))
-            : startTime(event) >= now(),
+            ? event.time.startDate
+            : localDay(new Date(event.time.start)),
         )?.externalUrl,
       ),
     snooze: () => scheduler?.snooze(),

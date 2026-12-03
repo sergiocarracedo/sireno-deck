@@ -51,11 +51,31 @@ export const eventHeading = (event: Event, now: Date): string => {
   return `${prefix} ${eventTimeLabel(event)}`
 }
 
-export const agendaSummary = (events: readonly Event[], now: Date) => ({
-  next: events.find((event) =>
+/**
+ * The event the agenda button shows as "next". An all-day event only wins when
+ * no timed event is still to come on its day; otherwise that timed event shows.
+ */
+export const nextEvent = <T extends { time: Event["time"] }>(
+  events: readonly T[],
+  now: Date,
+  dayOf: (event: T) => string,
+): T | undefined => {
+  const today = localDay(now)
+  const upcoming = events.filter((event) =>
     event.time.kind === "all-day"
-      ? event.day >= localDay(now)
-      : eventDate(event).getTime() >= now.getTime(),
-  ),
+      ? dayOf(event) >= today
+      : new Date(event.time.start).getTime() >= now.getTime(),
+  )
+  const first = upcoming[0]
+  if (first?.time.kind !== "all-day") return first
+  return (
+    upcoming.find(
+      (event) => event.time.kind === "timed" && dayOf(event) === dayOf(first),
+    ) ?? first
+  )
+}
+
+export const agendaSummary = (events: readonly Event[], now: Date) => ({
+  next: nextEvent(events, now, (event) => event.day),
   today: events.filter((event) => event.day === localDay(now)).length,
 })
