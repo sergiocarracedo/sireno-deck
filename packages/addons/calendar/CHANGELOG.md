@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/sergiocarracedo/sireno-deck/compare/@sirenodeck/addon-calendar-0.2.0...@sirenodeck/addon-calendar-0.2.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **calendar:** prefer today's timed events over all-day ones on the agenda button ([a43acd9](https://github.com/sergiocarracedo/sireno-deck/commit/a43acd998194a1b10c2d5818612a2a6982137d98))
+
 ## [0.2.0](https://github.com/sergiocarracedo/sireno-deck/compare/@sirenodeck/addon-calendar-0.1.2...@sirenodeck/addon-calendar-0.2.0) (2026-11-29)
 
 
