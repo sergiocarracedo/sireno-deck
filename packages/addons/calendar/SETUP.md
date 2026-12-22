@@ -49,6 +49,9 @@ offsetsMinutes: [-5, 0] }` under the addon's `config.service` to change the
 offsets. Set `useCalendarReminders: true` there to also schedule the calendar's
 popup reminders; duplicate offsets are only scheduled once. Calendar-specific
 alarm settings replace the global custom offsets and can disable alarms.
+Settings are per provider: a calendar listed under two providers is alarmed by
+each, using that provider's `calendarAlarms`, then its `alarms`, then the
+global `alarms`. All-day events never schedule alarms.
 Alerts are dismissed 10 minutes after the event starts, including snoozed and
 queued reminders. Set `autoDismissMinutes` under `config.service` to change
 this deadline; reminders scheduled at or after it will not be displayed.

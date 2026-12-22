@@ -37,6 +37,28 @@ describe("calendar alarm rules", () => {
     ).toEqual([0])
   })
 
+  it("never alarms for all-day events, even with calendar reminders", () => {
+    const allDay: CalendarEvent = {
+      ...event,
+      time: {
+        kind: "all-day",
+        startDate: "2026-11-03",
+        endDateExclusive: "2026-11-04",
+        timeZone: "UTC",
+      },
+      notificationReminders: [-1440],
+    }
+    expect(resolveAlarmOffsets(allDay, global)).toEqual([])
+    expect(
+      resolveAlarmOffsets(
+        allDay,
+        global,
+        { enabled: true, offsetsMinutes: [0] },
+        true,
+      ),
+    ).toEqual([])
+  })
+
   it("ignores calendar reminders by default and merges them only when enabled", () => {
     expect(
       resolveAlarmOffsets(

@@ -13,7 +13,7 @@ import { occurrenceKey, type CalendarEvent } from "./events.js"
 
 export interface ScheduledEvent {
   readonly event: CalendarEvent
-  /** Provider-normalized start, including the configured all-day reference time. */
+  /** Provider-normalized start; all-day events use the configured reference time for ordering only (they never alarm). */
   readonly startMs: number
   readonly calendarSettings?: AlarmSettings
 }
