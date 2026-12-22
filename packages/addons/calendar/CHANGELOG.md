@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/sergiocarracedo/sireno-deck/compare/@sirenodeck/addon-calendar-0.2.1...@sirenodeck/addon-calendar-0.2.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **calendar:** never schedule alarms for all-day events ([fecd33f](https://github.com/sergiocarracedo/sireno-deck/commit/fecd33fc88300efa38dfcbb4bdebe6a38ee8899a))
+
 ## [0.2.1](https://github.com/sergiocarracedo/sireno-deck/compare/@sirenodeck/addon-calendar-0.2.0...@sirenodeck/addon-calendar-0.2.1) (2026-12-03)
 
 
